@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cipher Hunt Decoder Lab</title>
+<style>
+:root{--bg:#0f1b2d;--panel:#16263f;--ink:#eef4ff;--muted:#9fb3d1;--accent:#ffcc33;--good:#4ade80;--line:#2b4466}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:18px}
+header{padding:18px 24px;border-bottom:2px solid var(--line);display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+header h1{margin:0;font-size:28px;letter-spacing:.5px}
+header p{margin:0;color:var(--muted)}
+nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;padding:16px 24px}
+nav button{background:var(--panel);color:var(--ink);border:2px solid var(--line);border-radius:14px;padding:14px 8px;font-size:17px;font-weight:700;cursor:pointer}
+nav button .ic{display:block;font-size:28px;margin-bottom:4px}
+nav button.on{border-color:var(--accent);background:#233a5e;box-shadow:0 0 0 2px var(--accent) inset}
+main{padding:0 24px 32px;max-width:1100px;margin:0 auto}
+.panel{display:none;background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:22px}
+.panel.on{display:block}
+.panel h2{margin:0 0 4px;font-size:26px}
+.how{color:var(--muted);margin:0 0 16px}
+label{display:block;font-weight:700;margin:14px 0 6px}
+textarea,input[type=text],input[type=number]{width:100%;background:#0b1424;color:var(--ink);border:2px solid var(--line);border-radius:10px;padding:12px;font-size:22px;font-family:ui-monospace,Menlo,Consolas,monospace}
+textarea{min-height:90px;resize:vertical}
+input[type=range]{width:100%}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.big{font-size:40px;font-weight:800;color:var(--accent);min-width:60px;text-align:center}
+.out{margin-top:16px;background:#0b1424;border:3px dashed var(--good);border-radius:14px;padding:16px;min-height:76px;font-size:32px;font-weight:800;letter-spacing:2px;color:var(--good);word-break:break-word;font-family:ui-monospace,Menlo,Consolas,monospace}
+.outlab{margin-top:18px;font-weight:700;color:var(--good)}
+.strip{display:grid;grid-template-columns:repeat(26,1fr);gap:2px;font-family:ui-monospace,Menlo,monospace;font-size:15px;text-align:center;margin-top:10px}
+.strip div{background:#0b1424;padding:4px 0;border-radius:4px}
+.strip .top{color:var(--muted)}
+.strip .bot{color:var(--accent);font-weight:800}
+.btn{background:var(--accent);color:#1a1a1a;border:0;border-radius:10px;padding:12px 18px;font-size:18px;font-weight:800;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.keys{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px;margin-top:10px}
+.keys button{background:#f4f7fb;color:#0f1b2d;border:0;border-radius:10px;padding:8px 0;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.keys button:active{transform:scale(.95)}
+.typed{display:flex;flex-wrap:wrap;gap:4px;min-height:60px;background:#0b1424;border:2px solid var(--line);border-radius:10px;padding:8px;color:#f4f7fb;align-items:center}
+.typed .gap{width:28px}
+.mkeys button{font-size:34px;font-weight:900;min-width:90px}
+.tip{margin-top:20px;background:#2a2410;border-left:6px solid var(--accent);border-radius:10px;padding:12px 16px;color:#ffe9a6}
+.tip b{color:var(--accent)}
+footer{color:var(--muted);text-align:center;font-size:14px;padding:0 0 24px}
+.ref{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:6px;font-family:ui-monospace,Menlo,monospace;font-size:17px;margin-top:10px}
+.ref div{background:#0b1424;border-radius:6px;padding:4px 8px}
+</style>
+</head>
+<body>
+<header>
+  <div style="font-size:44px">🕵️</div>
+  <div><h1>Cipher Hunt Decoder Lab</h1><p>Pick the cipher written on your sign. Type exactly what you copied. Read your secret message.</p></div>
+</header>
+<nav id="nav"></nav>
+<main>
+
+<section class="panel" id="p-caesar">
+  <h2>🔄 Caesar Shift</h2>
+  <p class="how">Every letter slid forward in the alphabet by the same number. To decode, slide back. Your sign tells you the shift number.</p>
+  <label for="cz-in">1. Type the code from your sign</label>
+  <textarea id="cz-in" placeholder="Example: KHOOR"></textarea>
+  <label for="cz-s">2. Set the shift number from your sign</label>
+  <div class="row"><input type="range" id="cz-s" min="1" max="25" value="3" style="flex:1"><span class="big" id="cz-sv">3</span></div>
+  <div class="strip" id="cz-strip"></div>
+  <div class="outlab">3. Secret message</div>
+  <div class="out" id="cz-out"></div>
+</section>
+
+<section class="panel" id="p-atbash">
+  <h2>🪞 Mirror (Atbash)</h2>
+  <p class="how">The alphabet folded in half: A swaps with Z, B with Y, C with X. Decoding works the same way as encoding.</p>
+  <label for="at-in">1. Type the code from your sign</label>
+  <textarea id="at-in" placeholder="Example: SVOOL"></textarea>
+  <div class="strip" id="at-strip"></div>
+  <div class="outlab">2. Secret message</div>
+  <div class="out" id="at-out"></div>
+</section>
+
+<section class="panel" id="p-number">
+  <h2>🔢 Number Code</h2>
+  <p class="how">Each letter became its place in the alphabet: A=1, B=2 … Z=26. Dashes split letters. A slash ( / ) splits words.</p>
+  <label for="nu-in">1. Type the numbers from your sign</label>
+  <textarea id="nu-in" placeholder="Example: 8-9 / 25-15-21"></textarea>
+  <div class="outlab">2. Secret message</div>
+  <div class="out" id="nu-out"></div>
+</section>
+
+<section class="panel" id="p-morse">
+  <h2>📡 Morse Code</h2>
+  <p class="how">Each letter is a pattern of dots ( . ) and dashes ( - ). A space splits letters. A slash ( / ) splits words.</p>
+  <label for="mo-in">1. Type the dots and dashes (or tap the buttons)</label>
+  <textarea id="mo-in" placeholder="Example: .... .. / -.-- --- ..-"></textarea>
+  <div class="keys mkeys" style="grid-template-columns:repeat(5,minmax(90px,1fr))">
+    <button data-m=".">•</button><button data-m="-">—</button><button data-m=" " style="font-size:18px">next letter</button><button data-m=" / " style="font-size:18px">next word</button><button data-m="BK" style="font-size:18px">⌫ back</button>
+  </div>
+  <div class="outlab">2. Secret message ( ? means that pattern is not a letter: check it)</div>
+  <div class="out" id="mo-out"></div>
+  <details style="margin-top:14px"><summary>Show the Morse chart</summary><div class="ref" id="mo-ref"></div></details>
+</section>
+
+<section class="panel" id="p-pigpen">
+  <h2>#️⃣ Pigpen</h2>
+  <p class="how">Letters live in tic-tac-toe grids and X shapes. Each symbol is the "pen" a letter sits in. Some pens have a dot. Tap the symbol that matches your sign, one at a time.</p>
+  <label>1. Tap each symbol from your sign, in order</label>
+  <div class="typed" id="pg-typed"></div>
+  <div class="row" style="margin-top:10px"><button class="btn ghost" id="pg-sp">Space between words</button><button class="btn ghost" id="pg-bk">⌫ Back</button><button class="btn ghost" id="pg-clr">Clear</button></div>
+  <div class="keys" id="pg-keys"></div>
+  <div class="outlab">2. Secret message</div>
+  <div class="out" id="pg-out"></div>
+</section>
+
+<section class="panel" id="p-keyword">
+  <h2>🔑 Keyword (Vigenère)</h2>
+  <p class="how">A Caesar shift that changes every letter. Each letter of the keyword sets the shift (A=0, B=1, C=2 …), and the keyword repeats. Your sign gives you the keyword.</p>
+  <label for="kw-in">1. Type the code from your sign</label>
+  <textarea id="kw-in" placeholder="Example: LXFOPV"></textarea>
+  <label for="kw-k">2. Type the keyword from your sign</label>
+  <input type="text" id="kw-k" placeholder="Example: LEMON" autocomplete="off">
+  <div class="outlab">3. Secret message</div>
+  <div class="out" id="kw-out"></div>
+</section>
+
+<div class="tip"><b>Message looks like gibberish?</b> Check three things before you change anything else: (1) Did you pick the cipher named on your sign? (2) Is the shift or keyword exactly what the sign says? (3) Go back to your sheet and compare one symbol at a time. Most mix-ups are one copied letter.</div>
+</main>
+<footer>Runs entirely in this page. Nothing you type is saved or sent anywhere.</footer>
+<script>
+/* Cipher Hunt shared cipher library. No network, no accounts, no data leaves the page. */
+const ABC = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+function mapLetters(t, fn) {
+  return t.replace(/[a-z]/gi, ch => {
+    const up = ch.toUpperCase();
+    const out = fn(ABC.indexOf(up));
+    return ch === up ? out : out.toLowerCase();
+  });
+}
+function caesar(t, shift) { const s = ((shift % 26) + 26) % 26; return mapLetters(t, i => ABC[(i + s) % 26]); }
+function atbash(t) { return mapLetters(t, i => ABC[25 - i]); }
+function keywordCipher(t, key, decode) {
+  const k = (key || '').toUpperCase().replace(/[^A-Z]/g, '');
+  if (!k) return t;
+  let n = 0;
+  return mapLetters(t, i => { const s = ABC.indexOf(k[n++ % k.length]); return ABC[(i + (decode ? 26 - s : s)) % 26]; });
+}
+function numEncode(t) {
+  return t.toUpperCase().split(/\s+/).map(w => [...w].filter(c => ABC.includes(c)).map(c => ABC.indexOf(c) + 1).join('-')).filter(Boolean).join(' / ');
+}
+function numDecode(t) {
+  return t.split('/').map(w => (w.match(/\d+/g) || []).map(n => { n = +n; return n >= 1 && n <= 26 ? ABC[n - 1] : '?'; }).join('')).filter(Boolean).join(' ');
+}
+const MORSE = {A:'.-',B:'-...',C:'-.-.',D:'-..',E:'.',F:'..-.',G:'--.',H:'....',I:'..',J:'.---',K:'-.-',L:'.-..',M:'--',N:'-.',O:'---',P:'.--.',Q:'--.-',R:'.-.',S:'...',T:'-',U:'..-',V:'...-',W:'.--',X:'-..-',Y:'-.--',Z:'--..',
+  '0':'-----','1':'.----','2':'..---','3':'...--','4':'....-','5':'.....','6':'-....','7':'--...','8':'---..','9':'----.'};
+const MORSE_BACK = Object.fromEntries(Object.entries(MORSE).map(([k, v]) => [v, k]));
+function morseEncode(t) {
+  return t.toUpperCase().split(/\s+/).map(w => [...w].filter(c => MORSE[c]).map(c => MORSE[c]).join(' ')).filter(Boolean).join(' / ');
+}
+function morseNormalize(t) { return t.replace(/[•·∙*]/g, '.').replace(/[—–_−]/g, '-').replace(/\|/g, '/'); }
+function morseDecode(t) {
+  return morseNormalize(t).split('/').map(w => w.trim().split(/\s+/).filter(Boolean).map(code => MORSE_BACK[code] || '?').join('')).filter(Boolean).join(' ');
+}
+/* Pigpen: A-I plain grid, J-R grid with dot, S-V plain X, W-Z X with dot. */
+function pigpenSVG(letter, size, stroke) {
+  size = size || 48; stroke = stroke || 4;
+  const L = letter.toUpperCase(), i = ABC.indexOf(L);
+  if (i < 0) return '';
+  const p = 8, e = 92, m = 50, parts = [];
+  let dot = null;
+  if (i < 18) {
+    const g = i % 9, r = Math.floor(g / 3), c = g % 3;
+    if (r > 0) parts.push(`M${p} ${p}H${e}`);
+    if (r < 2) parts.push(`M${p} ${e}H${e}`);
+    if (c > 0) parts.push(`M${p} ${p}V${e}`);
+    if (c < 2) parts.push(`M${e} ${p}V${e}`);
+    if (i >= 9) dot = [m, m];
+  } else {
+    const x = (i - 18) % 4; // 0 top, 1 left, 2 right, 3 bottom
+    if (x === 0) parts.push(`M${p} ${p}L${m} ${e - 4}L${e} ${p}`);
+    if (x === 1) parts.push(`M${p} ${p}L${e - 4} ${m}L${p} ${e}`);
+    if (x === 2) parts.push(`M${e} ${p}L${p + 4} ${m}L${e} ${e}`);
+    if (x === 3) parts.push(`M${p} ${e}L${m} ${p + 4}L${e} ${e}`);
+    if (i >= 22) dot = [[m, 30], [30, m], [70, m], [m, 70]][x];
+  }
+  return `<svg class="pig" viewBox="0 0 100 100" width="${size}" height="${size}" aria-label="pigpen ${L}"><path d="${parts.join('')}" fill="none" stroke="currentColor" stroke-width="${stroke * 2}" stroke-linecap="round" stroke-linejoin="round"/>${dot ? `<circle cx="${dot[0]}" cy="${dot[1]}" r="9" fill="currentColor"/>` : ''}</svg>`;
+}
+const CIPHERS = {
+  caesar:  { name: 'Caesar Shift',  icon: '🔄', needs: 'shift' },
+  atbash:  { name: 'Mirror (Atbash)', icon: '🪞', needs: null },
+  number:  { name: 'Number Code',   icon: '🔢', needs: null },
+  morse:   { name: 'Morse Code',    icon: '📡', needs: null },
+  pigpen:  { name: 'Pigpen',        icon: '#️⃣', needs: null },
+  keyword: { name: 'Keyword (Vigenère)', icon: '🔑', needs: 'keyword' }
+};
+function encodeWith(id, msg, opt) {
+  opt = opt || {};
+  if (id === 'caesar') return caesar(msg, +opt.shift || 3);
+  if (id === 'atbash') return atbash(msg);
+  if (id === 'number') return numEncode(msg);
+  if (id === 'morse') return morseEncode(msg);
+  if (id === 'keyword') return keywordCipher(msg, opt.keyword, false);
+  if (id === 'pigpen') return msg.toUpperCase();
+  return msg;
+}
+
+</script>
+<script>
+const $ = id => document.getElementById(id);
+const nav = $('nav');
+Object.entries(CIPHERS).forEach(([id, c], n) => {
+  const b = document.createElement('button');
+  b.innerHTML = `<span class="ic">${c.icon}</span>${c.name}`;
+  b.onclick = () => show(id);
+  b.dataset.id = id; nav.appendChild(b);
+});
+function show(id) {
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.id === id));
+  document.querySelectorAll('.panel').forEach(p => p.classList.toggle('on', p.id === 'p-' + id));
+  location.hash = id;
+}
+show((location.hash || '#caesar').slice(1) in CIPHERS ? location.hash.slice(1) : 'caesar');
+function strip(el, fn) {
+  el.innerHTML = [...ABC].map(c => `<div class="top">${c}</div>`).join('') + [...ABC].map((c, i) => `<div class="bot">${fn(i)}</div>`).join('');
+}
+// Caesar
+function czRun() { const s = +$('cz-s').value; $('cz-sv').textContent = s; $('cz-out').textContent = caesar($('cz-in').value, -s).toUpperCase();
+  strip($('cz-strip'), i => ABC[(i - s + 26) % 26]); }
+['input'].forEach(ev => { $('cz-in').addEventListener(ev, czRun); $('cz-s').addEventListener(ev, czRun); }); czRun();
+// Atbash
+$('at-in').addEventListener('input', () => $('at-out').textContent = atbash($('at-in').value).toUpperCase());
+strip($('at-strip'), i => ABC[25 - i]);
+// Number
+$('nu-in').addEventListener('input', () => $('nu-out').textContent = numDecode($('nu-in').value));
+// Morse
+const moRun = () => $('mo-out').textContent = morseDecode($('mo-in').value);
+$('mo-in').addEventListener('input', moRun);
+document.querySelectorAll('.mkeys button').forEach(b => b.onclick = () => {
+  const t = $('mo-in'); t.value = b.dataset.m === 'BK' ? t.value.replace(/( \/ |.)$/, '') : t.value + b.dataset.m; moRun();
+});
+$('mo-ref').innerHTML = [...ABC].map(c => `<div><b>${c}</b> ${MORSE[c]}</div>`).join('');
+// Pigpen
+let pg = [];
+function pgRun() {
+  $('pg-typed').innerHTML = pg.map(c => c === ' ' ? '<span class="gap"></span>' : pigpenSVG(c, 40, 4)).join('') || '<span style="color:#7d8fae">Your symbols show up here</span>';
+  $('pg-out').textContent = pg.join('');
+}
+$('pg-keys').innerHTML = [...ABC].map(c => `<button data-c="${c}" aria-label="symbol">${pigpenSVG(c, 46, 4)}</button>`).join('');
+$('pg-keys').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { pg.push(b.dataset.c); pgRun(); } });
+$('pg-sp').onclick = () => { pg.push(' '); pgRun(); };
+$('pg-bk').onclick = () => { pg.pop(); pgRun(); };
+$('pg-clr').onclick = () => { pg = []; pgRun(); };
+pgRun();
+// Keyword
+const kwRun = () => $('kw-out').textContent = keywordCipher($('kw-in').value, $('kw-k').value, true).toUpperCase();
+$('kw-in').addEventListener('input', kwRun); $('kw-k').addEventListener('input', kwRun);
+</script>
+</body>
+</html>
